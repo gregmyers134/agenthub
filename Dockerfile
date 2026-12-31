@@ -12,8 +12,7 @@ WORKDIR /app
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-RUN mkdir /data && chown node:node /data
-USER node
 VOLUME /data
 EXPOSE 8080
-CMD ["node", "dist/index.js"]
+# Hosts often mount the disk owned by root, so claim it first and then drop to an ordinary user.
+CMD ["sh", "-c", "chown node:node /data && exec setpriv --reuid=node --regid=node --init-groups node dist/index.js"]

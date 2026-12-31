@@ -1,0 +1,33 @@
+# How the hub runs on Fly.io. Deployed by .github/workflows/deploy.yml.
+app = "agenthub-094dlp"
+primary_region = "iad"
+
+[env]
+  HUB_PUBLIC_URL = "https://agenthub-094dlp.fly.dev"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+# Grows by itself when nearly full, but only as far as the monthly free allowance covers.
+[mounts]
+  source = "hub_data"
+  destination = "/data"
+  initial_size = "1gb"
+  auto_extend_size_threshold = 80
+  auto_extend_size_increment = "1GB"
+  auto_extend_size_limit = "3GB"
+  snapshot_retention = 14
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"

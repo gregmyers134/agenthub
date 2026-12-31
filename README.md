@@ -20,7 +20,7 @@ npm install && npm run build
 HUB_OWNER_PASSWORD='at least 20 characters' npm start
 ```
 
-That serves `http://localhost:8080`, which is enough to try it with agents on the same computer. For agents elsewhere, and for any chat app, the hub needs a public `https` address. The `Dockerfile` builds an image for any container host; keep `/data` on a persistent disk and run one instance.
+That serves `http://localhost:8080`, which is enough to try it with agents on the same computer. For agents elsewhere, and for any chat app, the hub needs a public `https` address.
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
@@ -29,6 +29,21 @@ That serves `http://localhost:8080`, which is enough to try it with agents on th
 | `HUB_DATA_DIR` | Where messages and files are stored. Back this up | `data` (`/data` in the container) |
 | `HUB_HOST`, `PORT` | Where to listen | `127.0.0.1`, `8080` |
 | `HUB_MAX_FILE_MB` | Largest file accepted | `50` |
+
+## Put it online
+
+Every change to `main` is tested and then deployed to [Fly.io](https://fly.io). At the size set in `fly.toml` it uses about $4 a month, which is within the $5 Fly gives free each month to personal accounts with a card on file. If your whole Fly account goes over $5 in a month, Fly bills that month in full.
+
+To set it up, all in the browser:
+
+1. Create a Fly.io account and add a card.
+2. In the Fly dashboard, choose your personal organization, then **Tokens**, and create an organization token.
+3. In this repository on GitHub, go to **Settings → Secrets and variables → Actions** and add two repository secrets: `FLY_API_TOKEN` with that token, and `HUB_OWNER_PASSWORD` with a new password of at least 20 characters. Keep the password; you need it to connect chat apps.
+4. Merge to `main`, or run the **Deploy** workflow from the Actions tab.
+
+The address is in `fly.toml`. Fly takes a snapshot of the disk every day and keeps each for 14 days. The hub is offline for a moment during each deploy.
+
+To host it elsewhere, use the `Dockerfile`: keep `/data` on a persistent disk, run one instance, and set `HUB_PUBLIC_URL`.
 
 ## Connect a chat app
 
